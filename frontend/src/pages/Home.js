@@ -1,9 +1,51 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Shield, Users, TrendingUp, Heart, Star, CheckCircle } from 'lucide-react';
-import { testimonials, companyStats, productCategories } from '../mock';
+import { useApi } from '../hooks/useApi';
+import { testimonialAPI, siteAPI } from '../services/api';
+import LoadingSpinner, { LoadingCard } from '../components/LoadingSpinner';
+import ErrorMessage from '../components/ErrorMessage';
+
+// Mock product categories - can be moved to API later if needed
+const productCategories = [
+  {
+    name: "Daily Wellness",
+    description: "Complete nutrition for everyday health",
+    products: ["Multi-Vitamin", "Omega-3", "Vitamin D3"]
+  },
+  {
+    name: "Energy & Performance", 
+    description: "Natural energy and workout support",
+    products: ["Pre-Workout", "Protein Powder", "BCAAs"]
+  },
+  {
+    name: "Digestive Health",
+    description: "Support your gut health naturally",
+    products: ["Probiotics", "Digestive Enzymes", "Fiber Blend"]
+  },
+  {
+    name: "Sleep & Recovery",
+    description: "Rest better, recover faster",
+    products: ["Sleep Support", "Magnesium", "Melatonin"]
+  }
+];
 
 const Home = () => {
+  // Fetch testimonials and site stats
+  const { 
+    data: testimonials, 
+    loading: testimonialsLoading, 
+    error: testimonialsError,
+    refetch: refetchTestimonials 
+  } = useApi(() => testimonialAPI.getTestimonials());
+
+  const { 
+    data: siteStats, 
+    loading: statsLoading, 
+    error: statsError,
+    refetch: refetchStats 
+  } = useApi(() => siteAPI.getStats());
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -35,22 +77,43 @@ const Home = () => {
             
             {/* Trust Indicators */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-[var(--text-primary)]">{companyStats.membersSaved}</div>
-                <div className="body-small text-[var(--text-secondary)]">Member Savings</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-[var(--text-primary)]">{companyStats.countries}</div>
-                <div className="body-small text-[var(--text-secondary)]">Countries</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-[var(--text-primary)]">{companyStats.productsOffered}</div>
-                <div className="body-small text-[var(--text-secondary)]">Premium Products</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-[var(--text-primary)]">{companyStats.avgSavings}</div>
-                <div className="body-small text-[var(--text-secondary)]">Average Savings</div>
-              </div>
+              {statsLoading ? (
+                <>
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="text-center">
+                      <div className="h-8 bg-[var(--border-light)] rounded mb-2 animate-pulse"></div>
+                      <div className="h-4 bg-[var(--border-light)] rounded animate-pulse"></div>
+                    </div>
+                  ))}
+                </>
+              ) : statsError ? (
+                <div className="col-span-full">
+                  <ErrorMessage 
+                    error="Failed to load statistics" 
+                    onRetry={refetchStats}
+                    showIcon={false}
+                  />
+                </div>
+              ) : siteStats ? (
+                <>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-[var(--text-primary)]">{siteStats.members_saved}</div>
+                    <div className="body-small text-[var(--text-secondary)]">Member Savings</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-[var(--text-primary)]">{siteStats.countries}</div>
+                    <div className="body-small text-[var(--text-secondary)]">Countries</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-[var(--text-primary)]">{siteStats.products_offered}</div>
+                    <div className="body-small text-[var(--text-secondary)]">Premium Products</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-[var(--text-primary)]">{siteStats.avg_savings}</div>
+                    <div className="body-small text-[var(--text-secondary)]">Average Savings</div>
+                  </div>
+                </>
+              ) : null}
             </div>
           </div>
         </div>
@@ -145,24 +208,41 @@ const Home = () => {
             </p>
           </div>
           
-          <div className="ai-grid">
-            {testimonials.map((testimonial) => (
-              <div key={testimonial.id} className="product-card">
-                <div className="flex items-center mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
-                  ))}
+          {testimonialsLoading ? (
+            <div className="ai-grid">
+              {[1, 2, 3].map((i) => (
+                <LoadingCard key={i} />
+              ))}
+            </div>
+          ) : testimonialsError ? (
+            <ErrorMessage 
+              error="Failed to load testimonials" 
+              onRetry={refetchTestimonials}
+            />
+          ) : testimonials && testimonials.length > 0 ? (
+            <div className="ai-grid">
+              {testimonials.map((testimonial) => (
+                <div key={testimonial.id} className="product-card">
+                  <div className="flex items-center mb-4">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                    ))}
+                  </div>
+                  <p className="body-medium text-[var(--text-body)] mb-4 italic">
+                    "{testimonial.text}"
+                  </p>
+                  <div className="border-t border-[var(--border-light)] pt-4">
+                    <div className="font-semibold text-[var(--text-primary)]">{testimonial.name}</div>
+                    <div className="body-small text-[var(--text-secondary)]">{testimonial.location}</div>
+                  </div>
                 </div>
-                <p className="body-medium text-[var(--text-body)] mb-4 italic">
-                  "{testimonial.text}"
-                </p>
-                <div className="border-t border-[var(--border-light)] pt-4">
-                  <div className="font-semibold text-[var(--text-primary)]">{testimonial.name}</div>
-                  <div className="body-small text-[var(--text-secondary)]">{testimonial.location}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center">
+              <p className="body-medium text-[var(--text-secondary)]">No testimonials available at the moment.</p>
+            </div>
+          )}
         </div>
       </section>
 
