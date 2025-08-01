@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
-from .database import BlogPostDB, FAQDB, TestimonialDB, SiteSettingsDB
-from .models import BlogPostCreate, FAQCreate, TestimonialCreate
+from database import BlogPostDB, FAQDB, TestimonialDB, SiteSettingsDB
+from models import BlogPostCreate, FAQCreate, TestimonialCreate
 
 async def seed_initial_data():
     """Seed the database with initial data matching the mock data"""
