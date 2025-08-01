@@ -3,7 +3,7 @@ from typing import List, Optional
 from datetime import datetime
 import os
 import re
-from .models import *
+from models import *
 
 # Database connection
 mongo_url = os.environ.get('MONGO_URL')
