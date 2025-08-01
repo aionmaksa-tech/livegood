@@ -2,8 +2,8 @@ from fastapi import APIRouter, HTTPException, Query
 from typing import List, Optional
 import httpx
 import os
-from .database import BlogPostDB, FAQDB, TestimonialDB, ContactDB, SiteSettingsDB
-from .models import *
+from database import BlogPostDB, FAQDB, TestimonialDB, ContactDB, SiteSettingsDB
+from models import *
 
 # Create router with /api prefix
 router = APIRouter(prefix="/api")
