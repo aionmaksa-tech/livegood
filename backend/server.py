@@ -1,14 +1,22 @@
 from fastapi import FastAPI
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from .routes import router
-from .seed_data import check_and_seed
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
+
+# MongoDB connection
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ.get('DB_NAME', 'livegood')]
+
+# Import after setting up db connection
+from backend.routes import router
+from backend.seed_data import check_and_seed
 
 # Create the main app
 app = FastAPI(title="LiveGood Website API", version="1.0.0")
@@ -43,6 +51,7 @@ async def startup_event():
 async def shutdown_event():
     """Cleanup on shutdown"""
     logger.info("🛑 Shutting down LiveGood API server...")
+    client.close()
 
 # Health check endpoint
 @app.get("/")
