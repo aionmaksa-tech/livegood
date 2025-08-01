@@ -15,8 +15,8 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ.get('DB_NAME', 'livegood')]
 
 # Import after setting up db connection
-from backend.routes import router
-from backend.seed_data import check_and_seed
+from routes import router  
+from seed_data import check_and_seed
 
 # Create the main app
 app = FastAPI(title="LiveGood Website API", version="1.0.0")
